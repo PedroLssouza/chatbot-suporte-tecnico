@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · Suporte Técnico</title>
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: #f4f5f7; color: #1d2330; min-height: 100vh; display: flex; }
+  form { margin: auto; width: min(360px, 92%); background: #fff; border: 1px solid #e3e6eb;
+         border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-size: 18px; margin: 0; } p { margin: 0; color: #6b7280; font-size: 14px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  input { border: 1px solid #e3e6eb; border-radius: 8px; padding: 10px 12px; font: inherit; }
+  input:focus { outline: 2px solid #2457d6; border-color: transparent; }
+  button { background: #2457d6; color: #fff; border: 0; border-radius: 8px; padding: 11px;
+           font: inherit; cursor: pointer; } button:disabled { opacity: .6; }
+  #erro { color: #b42318; font-size: 14px; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<form id="form">
+  <h1>Suporte Técnico</h1>
+  <p>Entre com o e-mail e a senha fornecidos pela equipe de TI.</p>
+  <label>E-mail <input id="email" type="email" autocomplete="username" required autofocus></label>
+  <label>Senha <input id="senha" type="password" autocomplete="current-password" required></label>
+  <div id="erro" role="alert"></div>
+  <button id="botao">Entrar</button>
+</form>
+<script>
+document.getElementById("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const botao = document.getElementById("botao"), erro = document.getElementById("erro");
+  botao.disabled = true; erro.textContent = "";
+  try {
+    const r = await fetch("/api/login", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({email: email.value, senha: senha.value}),
+    });
+    if (r.ok) { location.href = "/"; return; }
+    erro.textContent = (await r.json()).detail || "Não foi possível entrar.";
+  } catch { erro.textContent = "Falha de conexão com o servidor."; }
+  botao.disabled = false;
+});
+</script>
+</body>
+</html>
