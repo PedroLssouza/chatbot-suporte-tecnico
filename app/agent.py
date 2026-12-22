@@ -142,6 +142,12 @@ async def responder(historico: list, kb: BaseConhecimento, visitante_id,
     eventos para a interface: {"tipo": "texto" | "ferramenta" | "chamado" | "aviso"}.
     Se o histórico não terminar com uma resposta do assistente, a volta deve ser descartada.
     O histórico só contém dicionários, para poder ser guardado como JSON no banco."""
+    if config.IA_SIMULADA:
+        from . import simulador
+        async for evento in simulador.responder(historico, kb, visitante_id, conversa_id):
+            yield evento
+        return
+
     falhas_json = 0
     voltas = 0
     while voltas < MAX_VOLTAS:

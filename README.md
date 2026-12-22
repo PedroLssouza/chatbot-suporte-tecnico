@@ -77,7 +77,7 @@ flowchart LR
 ### Requisitos
 - Python 3.10 ou superior
 - PostgreSQL 13 ou superior
-- Uma chave da API da Anthropic, criada em https://platform.claude.com (o uso é cobrado por consumo)
+- Uma chave da API da Anthropic, criada em https://platform.claude.com (o uso é cobrado por consumo). Para testar sem chave, use o [modo simulado](#rodar-sem-ia-modo-simulado).
 
 ### 1. Instalar
 
@@ -88,6 +88,8 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1          # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+No Windows, se o `Activate.ps1` for bloqueado ("running scripts is disabled"), você pode usar o Python do ambiente diretamente, sem ativar: troque `python` por `.venv\Scripts\python.exe` nos comandos (por exemplo, `.venv\Scripts\python.exe -m uvicorn app.main:app --reload`). Outra opção é liberar scripts para o seu usuário com `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ### 2. Criar o banco de dados
 
@@ -123,6 +125,10 @@ uvicorn app.main:app --reload
 | http://localhost:8000/demo | Página de demonstração com o widget no canto |
 | http://localhost:8000/painel | Painel da equipe de suporte |
 | http://localhost:8000/privacidade | Política de privacidade |
+
+### Rodar sem IA (modo simulado)
+
+Para testar o projeto sem chave da API e sem custo, coloque `IA_SIMULADA=1` no `.env`. No lugar da IA, um robô simples responde com o trecho mais relevante dos documentos da empresa e abre um chamado quando o visitante escreve "abrir chamado". O widget, o painel, a LGPD e os chamados funcionam normalmente; só as respostas são automáticas. O chat avisa que está no modo simulado.
 
 ---
 

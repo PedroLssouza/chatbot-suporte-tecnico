@@ -357,3 +357,28 @@ def test_senhas_fracas_da_equipe():
     for fraca in ("curta1", "abcdefghijklmn", "12345678901234"):
         with pytest.raises(ValueError):
             auth.criar_usuario("x@empresa.com", "X", fraca)
+
+
+# --- Modo simulado (sem IA) --------------------------------------------------------------------
+
+def test_modo_simulado_responde_com_a_base(cliente, claude, monkeypatch):
+    monkeypatch.setattr(config, "IA_SIMULADA", True)
+    assert cliente.get("/api/config").json()["ia_simulada"] is True
+    r = conversar(cliente, novo_visitante(cliente), "impressora aparece offline")
+    resposta = "".join(e["texto"] for e in eventos(r) if e["tipo"] == "texto")
+    assert "impressoras.md" in resposta and "Modo simulado" in resposta
+    assert claude.chamadas == []  # a IA não foi chamada
+    salvo = conversas.obter(id_conversa(r))
+    assert salvo["mensagens"][-1]["role"] == "assistant" and salvo["qtd_mensagens"] == 1
+
+
+def test_modo_simulado_abre_chamado(cliente, claude, monkeypatch):
+    monkeypatch.setattr(config, "IA_SIMULADA", True)
+    h = novo_visitante(cliente)
+    cid = id_conversa(conversar(cliente, h, "minha VPN não conecta"))
+    r = conversar(cliente, h, "quero abrir chamado", conversa_id=cid)
+    numero = next(e["numero"] for e in eventos(r) if e["tipo"] == "chamado")
+    with db.conexao() as con:
+        ch = con.execute("SELECT * FROM chamados WHERE id = %s", (numero,)).fetchone()
+    assert ch["titulo"] == "minha VPN não conecta" and ch["contato"] == "ana@exemplo.com"
+    assert claude.chamadas == []

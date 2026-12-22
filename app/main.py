@@ -119,7 +119,8 @@ def pagina_login():
 @app.get("/api/config")
 def configuracao_publica():
     return {"empresa": config.EMPRESA_NOME, "politica_versao": config.POLITICA_VERSAO,
-            "max_imagens": MAX_IMAGENS, "retencao_dias": config.RETENCAO_CONVERSAS_DIAS}
+            "max_imagens": MAX_IMAGENS, "retencao_dias": config.RETENCAO_CONVERSAS_DIAS,
+            "ia_simulada": config.IA_SIMULADA}
 
 
 class NovoVisitante(BaseModel):

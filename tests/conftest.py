@@ -31,6 +31,7 @@ os.environ.update({
     "MSGS_POR_CONVERSA": "4",
     "PRODUCAO": "0",
     "RETENCAO_AUTOMATICA": "0",  # os testes chamam a retenção diretamente
+    "IA_SIMULADA": "0",          # cada teste escolhe; não depende do .env de quem roda
     "SITES_PERMITIDOS": "http://localhost:8000",
 })
 

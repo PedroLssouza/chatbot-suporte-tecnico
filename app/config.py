@@ -19,6 +19,9 @@ def _bool(nome: str) -> bool:
     return os.getenv(nome, "0").strip().lower() in ("1", "true", "sim", "yes")
 
 
+# IA_SIMULADA=1: respostas automáticas sem IA (rodar localmente sem chave e sem custo)
+IA_SIMULADA = _bool("IA_SIMULADA")
+
 # Banco de dados
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://chatbot:chatbot@localhost:5432/chatbot")
 

@@ -66,6 +66,10 @@ async function iniciar() {
   try { config = await (await fetch("/api/config")).json(); } catch {}
   document.querySelectorAll(".empresa").forEach(e => e.textContent = config.empresa || "nossa empresa");
   document.querySelectorAll(".retencao").forEach(e => e.textContent = config.retencao_dias ?? 90);
+  if (config.ia_simulada) {
+    document.querySelector("header small").textContent = "Modo simulado · sem IA";
+    document.querySelector(".rodape").textContent = "🧪 Modo simulado: respostas automáticas, sem IA.";
+  }
   if (!token()) return mostrar("inicio");
   const r = await api("/api/eu");
   if (r.status === 428) return mostrar("reconsentir");
