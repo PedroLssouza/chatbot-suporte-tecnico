@@ -1,0 +1,47 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14.5px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d2330; background: #f4f5f7; }
+header { background: #1d2330; color: #fff; display: flex; align-items: center; gap: 24px; padding: 0 20px;
+         height: 56px; position: sticky; top: 0; z-index: 2; }
+nav { display: flex; gap: 4px; flex: 1; }
+nav button { background: none; border: 0; color: #c7ccd6; padding: 8px 12px; border-radius: 8px; font: inherit; cursor: pointer; }
+nav button.ativa, nav button:hover { background: rgba(255,255,255,.12); color: #fff; }
+.usuario { display: flex; align-items: center; gap: 10px; color: #c7ccd6; }
+.usuario button { background: none; border: 1px solid #4b5563; color: #fff; border-radius: 8px; padding: 5px 12px; cursor: pointer; font: inherit; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+.barra { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 16px; flex-wrap: wrap; }
+.barra label { display: flex; flex-direction: column; font-size: 13px; color: #6b7280; gap: 3px; }
+select, input { border: 1px solid #d0d5dd; border-radius: 8px; padding: 8px 10px; font: inherit; background: #fff; }
+button { font: inherit; cursor: pointer; }
+.barra button, #recarregar { background: #2457d6; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; }
+.explica { color: #4b5563; max-width: 720px; }
+.vazio { color: #6b7280; padding: 30px; text-align: center; background: #fff; border-radius: 12px; border: 1px solid #e3e6eb; }
+
+.chamado { background: #fff; border: 1px solid #e3e6eb; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+.chamado .topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chamado h3 { margin: 0; font-size: 15px; flex: 1; min-width: 200px; }
+.chamado .meta { color: #6b7280; font-size: 13px; margin: 4px 0 0; }
+.chamado details { margin-top: 8px; }
+.chamado summary { cursor: pointer; color: #2457d6; font-size: 13px; }
+.chamado dl { margin: 8px 0 0; display: grid; grid-template-columns: 140px 1fr; gap: 6px 12px; font-size: 13.5px; }
+.chamado dt { color: #6b7280; } .chamado dd { margin: 0; white-space: pre-wrap; }
+.etiqueta { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; text-transform: uppercase; letter-spacing: .02em; }
+.p-critica { background: #fee4e2; color: #b42318; } .p-alta { background: #ffead5; color: #b93815; }
+.p-media { background: #fef7c3; color: #854a0e; } .p-baixa { background: #e3e6eb; color: #344054; }
+.acoes-linha { display: flex; gap: 8px; align-items: center; }
+.acoes-linha button, .linha button { background: #fff; border: 1px solid #d0d5dd; border-radius: 8px; padding: 6px 10px; }
+.acoes-linha button.perigo, .linha button.perigo { color: #b42318; border-color: #fda29b; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #e3e6eb; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #eef0f3; font-size: 13.5px; vertical-align: top; }
+th { background: #f9fafb; color: #6b7280; font-weight: 600; }
+td code { font-size: 12px; color: #4b5563; }
+
+dialog { width: min(720px, 94vw); max-height: 86vh; border: 0; border-radius: 14px; padding: 0; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+dialog::backdrop { background: rgba(16, 24, 40, .45); }
+.dialogo-topo { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid #e3e6eb; position: sticky; top: 0; background: #fff; }
+.dialogo-topo button { background: none; border: 0; font-size: 22px; }
+#dialogo-corpo { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; background: #f4f5f7; }
+.fala { max-width: 85%; padding: 9px 12px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.fala.visitante { align-self: flex-end; background: #2457d6; color: #fff; }
+.fala.assistente { align-self: flex-start; background: #fff; border: 1px solid #e3e6eb; }
+.fala small { display: block; opacity: .8; font-size: 12px; }

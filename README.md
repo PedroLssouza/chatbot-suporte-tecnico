@@ -1,24 +1,41 @@
 # 🤖 Chatbot de Suporte Técnico com IA
 
-Assistente virtual que atende funcionários e clientes de uma empresa e resolve problemas de TI na própria conversa: VPN que não conecta, impressora offline, Outlook pedindo senha, e-mail suspeito e muito mais. Quando não consegue resolver, ele abre um chamado para a equipe humana com tudo o que já foi tentado.
+Widget de chat que fica no canto de qualquer site: o visitante clica no botão, abre a conversa e um assistente de inteligência artificial resolve problemas de TI na hora, como VPN que não conecta, impressora offline, Outlook pedindo senha ou e-mail suspeito. Quando não consegue resolver, ele abre um chamado para a equipe humana, que acompanha tudo por um painel.
 
-Feito em **Python + FastAPI**, usando o modelo **Claude** (Anthropic) e uma página de chat na web.
+Feito em **Python + FastAPI + PostgreSQL**, usando o modelo **Claude** (Anthropic), com proteção de dados de acordo com a **LGPD**.
 
 ---
 
 ## ✨ Funcionalidades
 
-### Para quem pede ajuda
-- **Diagnóstico guiado**: o assistente faz perguntas para entender o problema (sistema operacional, mensagem de erro, desde quando acontece) e orienta em passos curtos e numerados, numa linguagem para leigos.
-- **Envio de prints e fotos**: até 3 imagens por mensagem, pelo botão 📎, com **Ctrl+V** ou arrastando o arquivo para a janela. A IA lê a mensagem de erro na tela, códigos e luzes de status. Imagens grandes são reduzidas no navegador antes do envio.
-- **Respostas em tempo real**: o texto aparece enquanto é gerado (streaming).
-- **Abertura de chamado**: se o problema continuar, exigir acesso de administrador, troca de hardware ou envolver segurança (phishing, vírus), o assistente confirma o resumo e o contato e registra um chamado, mostrando o número na conversa.
+### Widget para qualquer site
+- **Botão flutuante no canto da página** que abre o chat numa janela. Basta colar uma linha de código no site.
+- Personalizável: título, cor e lado da tela. No celular, o chat abre em tela cheia.
+- Balão de convite ("Precisa de ajuda?") que aparece uma vez por visita.
+- O chat roda isolado num iframe do servidor do chatbot: o site onde ele está não tem acesso às conversas.
 
-### Para a empresa
-- **Base de conhecimento própria**: o assistente consulta os manuais, FAQs e procedimentos da empresa (`.md`, `.txt` ou `.pdf`) antes de responder sobre sistemas internos e políticas, e informa de qual documento tirou a orientação. Para problemas genéricos de TI, usa o conhecimento geral do modelo.
-- **Login e papéis**: só usuários cadastrados acessam o chat. Quem tem o papel `suporte` também vê os chamados.
-- **Limites de uso**: limite de mensagens por usuário (por 10 minutos, por dia e por conversa), o que evita abuso e custos inesperados.
-- **Segurança**: senhas guardadas com hash (scrypt), sessão em cookie `HttpOnly`, proteção contra força bruta no login, conversas isoladas por usuário e validação do conteúdo das imagens. O assistente é instruído a nunca pedir senhas.
+### Atendimento
+- **Diagnóstico guiado**: o assistente faz perguntas e orienta em passos curtos, numa linguagem para leigos.
+- **Prints e fotos**: até 3 imagens por mensagem (📎, Ctrl+V ou arrastando). A IA lê a mensagem de erro na tela.
+- **Documentos da empresa**: consulta manuais, FAQs e procedimentos (`.md`, `.txt`, `.pdf`) e cita a fonte.
+- **Chamados**: quando precisa de um técnico, confirma o resumo e o contato e registra o chamado.
+- **Conversa salva**: o visitante pode fechar a página e continuar depois de onde parou.
+- **Respostas em tempo real** (streaming).
+
+### Painel da equipe de suporte
+- Lista de chamados por status e prioridade, com mudança de status (aberto, em andamento, resolvido, cancelado).
+- Leitura da conversa que originou cada chamado.
+- Atendimento de pedidos LGPD: localizar o titular pelo e-mail, exportar ou apagar os dados.
+- Registro de auditoria (só administradores).
+
+### Privacidade (LGPD) e segurança
+- **Consentimento explícito**: antes de conversar, o visitante informa nome e e-mail e marca o aceite da Política de Privacidade. O sistema registra a data e a versão aceita, e pede um novo aceite quando a política muda.
+- **Transparência**: aviso claro de que o atendimento é feito por IA, e uma política de privacidade pronta em `/privacidade` (modelo para revisar com o jurídico).
+- **Direitos do titular**: o próprio visitante baixa os seus dados (acesso e portabilidade) ou apaga tudo (eliminação e revogação do consentimento) pelo menu do chat.
+- **Minimização**: CPF, números de cartão e senhas digitados no chat são removidos automaticamente antes de serem guardados ou enviados à IA. O endereço IP nunca é guardado, só um hash irreversível.
+- **Retenção automática**: conversas são apagadas após 90 dias sem uso e chamados encerrados são anonimizados após 365 dias (configurável).
+- **Auditoria**: cada acesso da equipe a conversas e dados de titulares fica registrado.
+- **Proteções técnicas**: senhas da equipe com hash scrypt, cookies `HttpOnly`/`SameSite`, cabeçalhos de segurança (CSP, HSTS, `frame-ancestors`), lista de sites autorizados a exibir o widget, limites de uso por visitante e por rede, bloqueio de força bruta no login, campo-armadilha contra robôs e validação real do conteúdo das imagens.
 
 ---
 
@@ -26,19 +43,19 @@ Feito em **Python + FastAPI**, usando o modelo **Claude** (Anthropic) e uma pág
 
 ```mermaid
 flowchart LR
-    U[Usuário no navegador] -- mensagem + prints --> S[Servidor FastAPI]
-    S -- conversa --> C[Claude]
-    C -- buscar_base_conhecimento --> K[(Documentos da empresa)]
-    C -- abrir_chamado --> T[(Chamados - SQLite)]
-    C -- resposta em streaming --> S
-    S -- texto em tempo real --> U
+    S[Site da empresa] -- widget.js --> W[Janela do chat]
+    W -- mensagem + prints --> A[Servidor FastAPI]
+    A -- conversa --> C[Claude]
+    C -- buscar_base_conhecimento --> K[(Documentos)]
+    C -- abrir_chamado --> P[(PostgreSQL)]
+    A -- conversas, chamados, consentimentos --> P
+    E[Painel da equipe] --> A
 ```
 
-1. O usuário faz login e descreve o problema, com prints se quiser.
-2. O servidor envia a conversa ao Claude junto com duas **ferramentas** que ele pode usar:
-   - `buscar_base_conhecimento`: procura os trechos mais relevantes nos documentos da pasta `conhecimento/` (busca por relevância BM25).
-   - `abrir_chamado`: registra o chamado no banco, ligado ao usuário logado.
-3. O Claude decide quando usar cada ferramenta, e a resposta volta para a tela em tempo real.
+1. O site carrega o `widget.js`, que mostra o botão no canto da tela.
+2. Ao clicar, abre a janela do chat. O visitante informa nome e e-mail e aceita a política.
+3. O servidor envia a conversa ao Claude, que pode usar duas ferramentas: buscar nos documentos da empresa e abrir chamados.
+4. A resposta volta em tempo real, e tudo fica salvo no PostgreSQL.
 
 ---
 
@@ -48,9 +65,10 @@ flowchart LR
 |---|---|
 | Modelo de IA | Claude Opus 5.5, via SDK oficial `anthropic` |
 | Backend | Python, FastAPI, Uvicorn |
-| Banco de dados | SQLite (usuários, sessões de login e chamados) |
-| Busca nos documentos | BM25 implementado em Python puro; leitura de PDF com `pypdf` |
-| Frontend | HTML, CSS e JavaScript puros, sem frameworks |
+| Banco de dados | PostgreSQL 13 ou superior (`psycopg` 3) |
+| Busca nos documentos | BM25 em Python puro; leitura de PDF com `pypdf` |
+| Frontend | HTML, CSS e JavaScript puros (widget, chat e painel) |
+| Publicação | Dockerfile pronto (Cloud Run, Render, Railway, Fly.io) |
 
 ---
 
@@ -58,122 +76,183 @@ flowchart LR
 
 ### Requisitos
 - Python 3.10 ou superior
-- Uma chave da API da Anthropic, que você cria em https://platform.claude.com (o uso é cobrado por consumo)
+- PostgreSQL 13 ou superior
+- Uma chave da API da Anthropic, criada em https://platform.claude.com (o uso é cobrado por consumo)
 
-### Passo a passo
+### 1. Instalar
 
 ```powershell
-# 1. Clonar o projeto
 git clone https://github.com/PedroLssouza/chatbot-suporte-tecnico.git
 cd chatbot-suporte-tecnico
-
-# 2. Criar o ambiente virtual e instalar as dependências
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+```
 
-# 3. Configurar a chave da API
+### 2. Criar o banco de dados
+
+Com o PostgreSQL instalado, crie um usuário e um banco para o chatbot (troque a senha):
+
+```powershell
+psql -U postgres -c "CREATE ROLE chatbot LOGIN PASSWORD 'troque-esta-senha'" -c "CREATE DATABASE chatbot OWNER chatbot"
+```
+
+No Windows, se o comando `psql` não for encontrado, use o caminho completo, por exemplo `& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -h localhost ...`. As tabelas são criadas automaticamente na primeira execução.
+
+### 3. Configurar
+
+```powershell
 copy .env.example .env              # Linux/macOS: cp .env.example .env
-# abra o .env e preencha ANTHROPIC_API_KEY
+```
 
-# 4. Criar o primeiro usuário (a senha é pedida no terminal, mínimo de 10 caracteres)
-python -m app.auth criar --email voce@empresa.com --nome "Seu Nome" --papel suporte
+No `.env`, preencha pelo menos:
+- `ANTHROPIC_API_KEY`: sua chave da API.
+- `DATABASE_URL`: `postgresql://chatbot:troque-esta-senha@localhost:5432/chatbot`
+- `SEGREDO_APP`: gere com `python -c "import secrets; print(secrets.token_hex(32))"`
+- `EMPRESA_NOME` e `ENCARREGADO_EMAIL`: aparecem no chat e na política de privacidade.
 
-# 5. Iniciar o servidor
+### 4. Criar o acesso da equipe e iniciar
+
+```powershell
+python -m app.auth criar --email voce@empresa.com --nome "Seu Nome" --papel admin
 uvicorn app.main:app --reload
 ```
 
-Abra **http://localhost:8000** e entre com o usuário criado.
+| Endereço | O que é |
+|---|---|
+| http://localhost:8000/demo | Página de demonstração com o widget no canto |
+| http://localhost:8000/painel | Painel da equipe de suporte |
+| http://localhost:8000/privacidade | Política de privacidade |
+
+---
+
+## 🧪 Testes
+
+Os testes cobrem o widget, as conversas, os chamados, os direitos LGPD, a retenção, o painel, os limites de uso e os cabeçalhos de segurança. A IA é simulada, então os testes **não gastam créditos da API**.
+
+Eles usam um banco separado, cujo nome precisa terminar em `_teste`, porque todas as tabelas dele são apagadas a cada execução:
+
+```powershell
+psql -U chatbot -h localhost -d chatbot -c "CREATE DATABASE chatbot_teste"
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Por padrão, os testes usam o mesmo servidor do `DATABASE_URL` com o banco `chatbot_teste`. Para usar outro, defina `TEST_DATABASE_URL`.
+
+---
+
+## 🌐 Colocando o widget no seu site
+
+Cole antes de `</body>`, trocando o endereço pelo do seu servidor:
+
+```html
+<script src="https://SEU-SERVIDOR/widget.js"
+        data-titulo="Suporte Minha Empresa"
+        data-cor="#2457d6"
+        defer></script>
+```
+
+| Atributo | Padrão | O que faz |
+|---|---|---|
+| `data-titulo` | `Suporte` | Título no topo do chat |
+| `data-cor` | `#2457d6` | Cor do botão e do chat |
+| `data-posicao` | `direita` | `direita` ou `esquerda` |
+| `data-saudacao` | `Precisa de ajuda? Fale com a gente!` | Balão de convite (`""` para ocultar) |
+
+Adicione o endereço do site em `SITES_PERMITIDOS` no `.env` (por exemplo, `https://www.minhaempresa.com.br`). Sem isso, o navegador bloqueia o chat.
 
 ---
 
 ## ⚙️ Configuração
 
-As opções ficam no arquivo `.env`:
+Todas as opções ficam no `.env` (veja o `.env.example` comentado):
 
 | Variável | Padrão | O que faz |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | — | Chave da API da Anthropic (obrigatória) |
-| `EMPRESA_NOME` | `Empresa Exemplo` | Nome da empresa usado pelo assistente |
-| `HORAS_LOGIN` | `12` | Quanto tempo o login dura |
-| `COOKIE_SEGURO` | `0` | Use `1` em produção com HTTPS |
-| `MSGS_POR_10MIN` | `20` | Mensagens por usuário a cada 10 minutos |
-| `MSGS_POR_DIA` | `200` | Mensagens por usuário por dia |
-| `MSGS_POR_CONVERSA` | `40` | Mensagens por conversa antes de pedir uma nova |
-| `LOGINS_POR_15MIN` | `10` | Tentativas de login a cada 15 min, por IP e por e-mail |
+| `ANTHROPIC_API_KEY` | — | Chave da API da Anthropic |
+| `DATABASE_URL` | — | Endereço do PostgreSQL |
+| `SEGREDO_APP` | — | Segredo para anonimizar IPs (obrigatório em produção) |
+| `EMPRESA_NOME` | `Empresa Exemplo` | Nome da empresa |
+| `ENCARREGADO_EMAIL` | — | E-mail do encarregado de dados (DPO) |
+| `POLITICA_VERSAO` | `2026-12-21` | Mude ao alterar a política: todos aceitam de novo |
+| `RETENCAO_CONVERSAS_DIAS` | `90` | Dias sem uso até apagar conversas e visitantes |
+| `RETENCAO_CHAMADOS_DIAS` | `365` | Dias até anonimizar chamados encerrados |
+| `SITES_PERMITIDOS` | `http://localhost:8000` | Sites que podem exibir o widget |
+| `PRODUCAO` | `0` | `1` em produção: cookies só por HTTPS, HSTS, `/docs` desligado |
+| `CONFIAR_PROXY` | `0` | `1` atrás de proxy/balanceador, para ler o IP real |
+| `MSGS_POR_10MIN` / `MSGS_POR_DIA` | `20` / `200` | Mensagens por visitante |
+| `MSGS_POR_CONVERSA` | `40` | Mensagens por conversa |
+| `MSGS_POR_10MIN_IP` | `60` | Mensagens por rede (IP) |
+| `VISITANTES_POR_HORA_IP` | `10` | Novos atendimentos por rede por hora |
+| `LOGINS_POR_15MIN` | `10` | Tentativas de login da equipe |
 
 ---
 
-## 👥 Gerenciando usuários
+## 👥 Equipe de suporte
 
-Não há cadastro aberto: a equipe de TI cria as contas pelo terminal.
+O painel é só para a equipe; as contas são criadas pelo terminal:
 
 ```powershell
-python -m app.auth criar --email ana@empresa.com --nome "Ana Souza"          # usuário comum
-python -m app.auth criar --email ti@empresa.com --nome "TI" --papel suporte   # equipe de suporte
-python -m app.auth listar                                                    # lista os usuários
-python -m app.auth senha --email ana@empresa.com                             # troca a senha
-python -m app.auth desativar --email ana@empresa.com                         # bloqueia o acesso
+python -m app.auth criar --email ti@empresa.com --nome "Equipe TI" --papel suporte
+python -m app.auth listar
+python -m app.auth senha --email ti@empresa.com       # troca a senha
+python -m app.auth desativar --email ti@empresa.com   # bloqueia o acesso
 ```
 
 | Papel | Pode |
 |---|---|
-| `usuario` | Conversar com o assistente |
-| `suporte` / `admin` | Conversar, ver os chamados e gerenciar a base de conhecimento |
+| `suporte` | Ver e atualizar chamados, ler conversas, atender pedidos LGPD, recarregar a base |
+| `admin` | Tudo isso e ver o registro de auditoria |
+
+Senhas da equipe: mínimo de 12 caracteres, misturando letras com números ou símbolos.
 
 ---
 
-## 📚 Adicionando os documentos da empresa
+## 📚 Documentos da empresa
 
-1. Coloque os arquivos (`.md`, `.txt` ou `.pdf`) na pasta `conhecimento/`. Subpastas também são lidas.
-2. Reinicie o servidor, ou chame `POST /api/recarregar-base` logado como suporte.
-
-A pasta já vem com três documentos de exemplo (VPN, impressoras, e-mail e senhas) de uma empresa fictícia, para testar. Substitua pelos documentos reais.
-
-Dica: documentos com títulos claros e um problema por seção ("Erro X ao fazer Y") são encontrados com mais precisão.
+Coloque os arquivos (`.md`, `.txt` ou `.pdf`) na pasta `conhecimento/` e use **Recarregar base** no painel (ou reinicie o servidor). A pasta já vem com três exemplos de uma empresa fictícia (VPN, impressoras, e-mail e senhas).
 
 ---
 
-## 🔌 Rotas da API
+## ☁️ Publicando
 
-| Método e rota | Acesso | Descrição |
-|---|---|---|
-| `GET /` | logado | Página do chat |
-| `GET /login` | público | Página de login |
-| `POST /api/login` / `POST /api/logout` | público / logado | Entrar e sair |
-| `GET /api/eu` | logado | Dados do usuário logado |
-| `POST /api/chat` | logado | Envia mensagem e imagens; resposta em streaming (SSE) |
-| `POST /api/nova-conversa/{sessao}` | logado | Limpa a conversa atual |
-| `GET /api/chamados` | suporte | Lista os chamados |
-| `POST /api/recarregar-base` | suporte | Relê a pasta `conhecimento/` |
-| `GET /api/busca?q=...` | suporte | Testa a busca na base de conhecimento |
+O projeto tem um `Dockerfile` pronto. Uma combinação simples na região de São Paulo (bom para a LGPD):
+
+- **Servidor**: Google Cloud Run, Render, Railway ou Fly.io.
+- **Banco**: Cloud SQL para PostgreSQL, Supabase ou Neon.
+
+Em produção, defina `PRODUCAO=1`, `CONFIAR_PROXY=1`, um `SEGREDO_APP` forte e o endereço real do site em `SITES_PERMITIDOS`.
 
 ---
 
 ## 📁 Estrutura do projeto
 
 ```
-chatbot-suporte-tecnico/
-├── app/
-│   ├── main.py          # servidor, rotas, login e limites de uso
-│   ├── agent.py         # instruções do assistente, ferramentas e conversa com o Claude
-│   ├── auth.py          # usuários, senhas e sessões; também é o comando de terminal
-│   ├── knowledge.py     # leitura e busca nos documentos (BM25)
-│   ├── tickets.py       # chamados
-│   ├── limites.py       # controle de mensagens e tentativas por janela de tempo
-│   ├── db.py            # banco SQLite
-│   └── static/          # páginas de login e de chat
-├── conhecimento/        # documentos da empresa (exemplos inclusos)
-├── .env.example         # modelo de configuração
-└── requirements.txt
+app/
+├── main.py          # rotas: widget, chat, LGPD e painel
+├── agent.py         # instruções do assistente, ferramentas e conversa com o Claude
+├── config.py        # configurações do .env
+├── db.py            # conexão com o PostgreSQL
+├── schema.sql       # tabelas (criadas automaticamente)
+├── visitantes.py    # visitantes, exportação e eliminação de dados
+├── conversas.py     # conversas salvas
+├── tickets.py       # chamados
+├── auth.py          # login da equipe; também é o comando de terminal
+├── lgpd.py          # mascaramento, retenção, auditoria e política
+├── limites.py       # limites de uso
+├── seguranca.py     # cabeçalhos de segurança HTTP
+├── knowledge.py     # busca nos documentos
+└── static/          # widget.js, chat, painel, política e página de demonstração
+conhecimento/        # documentos da empresa
+tests/               # testes automáticos (pytest)
+Dockerfile
 ```
-
-O banco de dados é criado automaticamente em `dados/suporte.db` na primeira execução.
 
 ---
 
 ## ⚠️ Observações
 
-- As conversas ficam na memória do servidor: reiniciar o servidor apaga as conversas em andamento. Usuários e chamados ficam salvos no banco.
-- Para publicar na internet, use HTTPS e defina `COOKIE_SEGURO=1`.
-- O assistente pode errar. Revise as orientações antes de adotá-lo com clientes reais, e mantenha a equipe humana acompanhando os chamados.
+- A política de privacidade em `app/static/privacidade.html` é um **modelo**: revise com um profissional jurídico e ajuste à realidade da sua empresa antes de usar com clientes.
+- O assistente pode errar. Mantenha a equipe humana acompanhando os chamados.
+- O e-mail informado pelo visitante não é verificado.

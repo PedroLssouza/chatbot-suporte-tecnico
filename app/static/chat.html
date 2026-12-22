@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chat de suporte</title>
+<link rel="stylesheet" href="/static/chat.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="titulo">
+      <span class="avatar" aria-hidden="true">🤖</span>
+      <div><strong id="titulo">Suporte</strong><small>Assistente virtual com IA</small></div>
+    </div>
+    <div class="acoes">
+      <button type="button" id="btn-menu" class="icone" aria-label="Mais opções" aria-haspopup="true" aria-expanded="false" hidden>⋮</button>
+      <button type="button" id="btn-fechar" class="icone" aria-label="Fechar chat">×</button>
+    </div>
+    <div class="menu" id="menu" role="menu" hidden>
+      <button type="button" role="menuitem" data-acao="nova">Nova conversa</button>
+      <button type="button" role="menuitem" data-acao="baixar">Baixar meus dados</button>
+      <button type="button" role="menuitem" data-acao="apagar" class="perigo">Apagar meus dados</button>
+      <a role="menuitem" href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>
+    </div>
+  </header>
+
+  <!-- Tela 1: identificação e consentimento (LGPD) -->
+  <section id="tela-inicio" class="tela" hidden>
+    <form id="form-inicio" class="cartao" novalidate>
+      <p class="boas-vindas">Olá! 👋 Sou o assistente virtual de <span class="empresa"></span>.
+        Para começar o atendimento, informe:</p>
+      <label>Nome
+        <input id="nome" name="nome" autocomplete="name" maxlength="80" required>
+      </label>
+      <label>E-mail
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <small>Usado só para retornar seu atendimento, se for preciso abrir um chamado.</small>
+      </label>
+      <!-- Armadilha para robôs: invisível para pessoas -->
+      <div class="armadilha" aria-hidden="true">
+        <label>Site <input id="website" name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <label class="aceite">
+        <input type="checkbox" id="aceite" required>
+        <span>Li e aceito a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>
+          e autorizo o tratamento dos meus dados para este atendimento.</span>
+      </label>
+      <div class="aviso-ia">
+        <strong>Antes de começar:</strong> você vai conversar com uma <strong>inteligência artificial</strong>,
+        que pode cometer erros. A conversa fica guardada por <span class="retencao"></span> dias.
+        <strong>Nunca envie senhas, CPF ou dados de cartão.</strong>
+      </div>
+      <div class="erro" id="erro-inicio" role="alert"></div>
+      <button class="principal" id="btn-iniciar">Iniciar atendimento</button>
+    </form>
+  </section>
+
+  <!-- Tela 2: nova versão da política -->
+  <section id="tela-reconsentir" class="tela" hidden>
+    <div class="cartao">
+      <p>Nossa <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> foi
+        atualizada. Para continuar o atendimento, leia e aceite a nova versão.</p>
+      <label class="aceite"><input type="checkbox" id="aceite-novo">
+        <span>Li e aceito a nova Política de Privacidade.</span></label>
+      <div class="erro" id="erro-reconsentir" role="alert"></div>
+      <button type="button" class="principal" id="btn-reconsentir">Continuar</button>
+    </div>
+  </section>
+
+  <!-- Tela 3: conversa -->
+  <section id="tela-chat" class="tela" hidden>
+    <div id="mensagens" aria-live="polite"></div>
+    <div id="anexos"></div>
+    <form id="form-chat">
+      <button type="button" class="clipe" id="clipe" title="Anexar imagem" aria-label="Anexar imagem">📎</button>
+      <input type="file" id="arquivo" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+      <textarea id="entrada" rows="1" maxlength="8000" placeholder="Descreva seu problema..." aria-label="Mensagem"></textarea>
+      <button id="enviar" aria-label="Enviar">➤</button>
+    </form>
+    <p class="rodape">Assistente com IA · pode cometer erros · <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a></p>
+  </section>
+
+  <div class="soltar">Solte a imagem aqui</div>
+</div>
+<script src="/static/chat.js"></script>
+</body>
+</html>

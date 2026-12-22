@@ -4,13 +4,13 @@ conhecimento e abrir chamados. As respostas são transmitidas em streaming.
 
 from __future__ import annotations
 
+import asyncio
 import json
-import os
 from typing import AsyncIterator
 
 import anthropic
 
-from . import tickets
+from . import config, tickets
 from .knowledge import BaseConhecimento
 
 MODELO = "claude-opus-5-5"
@@ -18,10 +18,10 @@ MAX_VOLTAS = 8  # limite de idas e vindas com ferramentas por mensagem do usuár
 
 client = anthropic.AsyncAnthropic()
 
-EMPRESA = os.getenv("EMPRESA_NOME", "a empresa")
+EMPRESA = config.EMPRESA_NOME
 
-SYSTEM_PROMPT = f"""Você é o assistente de suporte técnico de {EMPRESA}. Você atende \
-funcionários e clientes com problemas de TI (computadores, rede, VPN, e-mail, impressoras, \
+SYSTEM_PROMPT = f"""Você é o assistente de suporte técnico de {EMPRESA}. Você atende, \
+pelo chat do site, clientes e funcionários com problemas de TI (computadores, rede, VPN, e-mail, impressoras, \
 sistemas internos, acessos) e seu objetivo é resolver o problema na própria conversa sempre \
 que possível.
 
@@ -42,8 +42,10 @@ tentativas razoáveis; a solução exigir acesso administrativo, troca de hardwa
 física; ou houver suspeita de incidente de segurança (phishing, vírus, vazamento). Antes de \
 abrir, confirme com o usuário um resumo do problema e o contato (o e-mail do login, ou outro \
 que ele preferir, como um ramal). Depois, informe o número do chamado.
-- Nunca peça senhas, códigos de autenticação ou outros segredos, e oriente o usuário a não \
-compartilhá-los.
+- Nunca peça senhas, códigos de autenticação, CPF, dados de cartão ou outros dados pessoais \
+além do necessário para resolver o problema, e oriente o usuário a não compartilhá-los. \
+Marcadores como "[CPF removido]" ou "[senha removida]" indicam que o sistema apagou esses \
+dados por segurança; não peça para reenviá-los.
 - Não sugira ações destrutivas (formatar, apagar dados, editar o registro do Windows) sem \
 alertar o risco; nesses casos prefira abrir um chamado.
 - Responda em português do Brasil, de forma cordial e objetiva."""
@@ -112,32 +114,34 @@ def _validar(nome: str, entrada: object) -> str | None:
     return None
 
 
-def mensagem_identificacao(usuario: dict) -> dict:
-    """Mensagem de sistema no início da conversa dizendo quem está logado. Fica fora do
+def mensagem_identificacao(visitante: dict) -> dict:
+    """Mensagem de sistema no início da conversa dizendo quem é o visitante. Fica fora do
     prompt fixo para não invalidar o cache e não pode ser forjada pelo usuário."""
-    return {"role": "system", "content": f"Usuário autenticado: {usuario['nome']} "
-            f"<{usuario['email']}>. Trate-o pelo nome."}
+    return {"role": "system", "content": f"Visitante: {visitante['nome']}, e-mail informado "
+            f"<{visitante['email']}> (não verificado). Trate-o pelo nome e use esse e-mail "
+            "como contato padrão do chamado. Ele aceitou a política de privacidade."}
 
 
-def _executar(nome: str, entrada: dict, kb: BaseConhecimento, usuario_id: int,
-              sessao: str) -> str:
+def _executar(nome: str, entrada: dict, kb: BaseConhecimento, visitante_id,
+              conversa_id) -> str:
     if nome == "buscar_base_conhecimento":
         resultados = kb.buscar(entrada["consulta"])
         if not resultados:
             return "Nenhum documento relevante encontrado na base de conhecimento."
         return json.dumps(resultados, ensure_ascii=False)
     if nome == "abrir_chamado":
-        numero = tickets.criar(usuario_id=usuario_id, sessao=sessao, **{k: entrada[k] for k in (
+        numero = tickets.criar(visitante_id=visitante_id, conversa_id=conversa_id, **{k: entrada[k] for k in (
             "titulo", "descricao", "passos_tentados", "prioridade", "contato")})
         return json.dumps({"numero_chamado": numero, "status": "aberto"})
     raise ValueError(nome)
 
 
-async def responder(historico: list, kb: BaseConhecimento, usuario_id: int,
-                    sessao: str) -> AsyncIterator[dict]:
+async def responder(historico: list, kb: BaseConhecimento, visitante_id,
+                    conversa_id) -> AsyncIterator[dict]:
     """Roda o loop com o Claude sobre `historico` (que é atualizado no lugar) e emite
     eventos para a interface: {"tipo": "texto" | "ferramenta" | "chamado" | "aviso"}.
-    Se o histórico não terminar com uma resposta do assistente, a volta deve ser descartada."""
+    Se o histórico não terminar com uma resposta do assistente, a volta deve ser descartada.
+    O histórico só contém dicionários, para poder ser guardado como JSON no banco."""
     falhas_json = 0
     voltas = 0
     while voltas < MAX_VOLTAS:
@@ -167,7 +171,9 @@ async def responder(historico: list, kb: BaseConhecimento, usuario_id: int,
                 raise
             continue
 
-        historico.append({"role": "assistant", "content": resposta.content})
+        # Blocos devolvidos intactos (inclusive o raciocínio), convertidos em JSON.
+        historico.append({"role": "assistant",
+                          "content": [b.to_dict(exclude_none=True) for b in resposta.content]})
 
         if resposta.stop_reason == "pause_turn":
             continue
@@ -195,7 +201,8 @@ async def responder(historico: list, kb: BaseConhecimento, usuario_id: int,
                                    "is_error": True, "content": erro})
                 continue
             yield {"tipo": "ferramenta", "nome": uso.name}
-            conteudo = _executar(uso.name, uso.input, kb, usuario_id, sessao)
+            conteudo = await asyncio.to_thread(_executar, uso.name, uso.input, kb, visitante_id,
+                                               conversa_id)
             if uso.name == "abrir_chamado":
                 yield {"tipo": "chamado", "numero": json.loads(conteudo)["numero_chamado"]}
             resultados.append({"type": "tool_result", "tool_use_id": uso.id,

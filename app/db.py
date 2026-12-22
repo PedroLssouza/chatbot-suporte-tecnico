@@ -1,52 +1,43 @@
-"""Banco SQLite compartilhado (usuários, sessões de login e chamados)."""
+"""Conexão com o PostgreSQL (pool de conexões síncronas).
+
+As funções que acessam o banco são síncronas; nas rotas assíncronas elas rodam em
+threads (`asyncio.to_thread`). Isso evita problemas do driver assíncrono no Windows.
+"""
 
 from __future__ import annotations
 
-import os
-import sqlite3
 from pathlib import Path
 
-DB = Path(os.getenv("BANCO_DADOS", Path(__file__).resolve().parent.parent / "dados" / "suporte.db"))
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb  # noqa: F401  (reexportado para os outros módulos)
+from psycopg_pool import ConnectionPool
 
-ESQUEMA = """
-CREATE TABLE IF NOT EXISTS usuarios (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    nome TEXT NOT NULL,
-    senha_hash TEXT NOT NULL,
-    papel TEXT NOT NULL CHECK (papel IN ('usuario', 'suporte', 'admin')),
-    ativo INTEGER NOT NULL DEFAULT 1,
-    criado_em TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS logins (
-    token_hash TEXT PRIMARY KEY,
-    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-    expira_em TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS chamados (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    criado_em TEXT NOT NULL,
-    usuario_id INTEGER REFERENCES usuarios(id),
-    sessao TEXT NOT NULL,
-    titulo TEXT NOT NULL,
-    descricao TEXT NOT NULL,
-    passos_tentados TEXT NOT NULL,
-    prioridade TEXT NOT NULL,
-    contato TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'aberto'
-);
-"""
+from . import config
 
-_iniciado = False
+ESQUEMA = (Path(__file__).resolve().parent / "schema.sql").read_text(encoding="utf-8")
+
+_pool: ConnectionPool | None = None
 
 
-def conectar() -> sqlite3.Connection:
-    global _iniciado
-    DB.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(DB)
-    con.row_factory = sqlite3.Row
-    con.execute("PRAGMA foreign_keys = ON")
-    if not _iniciado:
-        con.executescript(ESQUEMA)
-        _iniciado = True
-    return con
+def abrir(url: str | None = None) -> None:
+    global _pool
+    if _pool is not None:
+        return
+    _pool = ConnectionPool(url or config.DATABASE_URL, min_size=1, max_size=10,
+                           kwargs={"row_factory": dict_row}, open=True)
+    with _pool.connection() as con:
+        con.execute(ESQUEMA)
+
+
+def fechar() -> None:
+    global _pool
+    if _pool is not None:
+        _pool.close()
+        _pool = None
+
+
+def conexao():
+    """Uso: `with conexao() as con: con.execute(...)`. Faz commit ao sair sem erro."""
+    if _pool is None:
+        abrir()
+    return _pool.connection()

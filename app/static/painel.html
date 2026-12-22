@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel de suporte</title>
+<link rel="stylesheet" href="/static/painel.css">
+</head>
+<body>
+<header>
+  <strong>Painel de suporte</strong>
+  <nav id="abas">
+    <button type="button" data-aba="chamados" class="ativa">Chamados</button>
+    <button type="button" data-aba="lgpd">Titulares (LGPD)</button>
+    <button type="button" data-aba="auditoria" id="botao-auditoria" hidden>Auditoria</button>
+    <button type="button" data-aba="base">Base de conhecimento</button>
+  </nav>
+  <div class="usuario"><span id="nome"></span> <button type="button" id="sair">Sair</button></div>
+</header>
+
+<main>
+  <section id="aba-chamados">
+    <div class="barra">
+      <label>Status
+        <select id="filtro-status">
+          <option value="">Todos</option>
+          <option value="aberto" selected>Abertos</option>
+          <option value="em_andamento">Em andamento</option>
+          <option value="resolvido">Resolvidos</option>
+          <option value="cancelado">Cancelados</option>
+        </select>
+      </label>
+      <button type="button" id="atualizar">Atualizar</button>
+    </div>
+    <div id="lista-chamados"></div>
+  </section>
+
+  <section id="aba-lgpd" hidden>
+    <p class="explica">Atenda pedidos de titulares (LGPD art. 18): localize a pessoa pelo e-mail e
+      exporte ou apague os dados. O titular também pode fazer isso sozinho pelo menu do chat.</p>
+    <form id="form-titular" class="barra">
+      <input id="email-titular" type="email" placeholder="e-mail do titular" required>
+      <button>Buscar</button>
+    </form>
+    <div id="lista-titulares"></div>
+  </section>
+
+  <section id="aba-auditoria" hidden>
+    <p class="explica">Registro de acessos e alterações de dados pessoais (últimos 300).</p>
+    <div id="lista-auditoria"></div>
+  </section>
+
+  <section id="aba-base" hidden>
+    <p class="explica">Depois de adicionar ou editar arquivos na pasta <code>conhecimento/</code> do
+      servidor, recarregue a base para o assistente usar os documentos novos.</p>
+    <button type="button" id="recarregar">Recarregar base de conhecimento</button>
+    <p id="resultado-base"></p>
+  </section>
+</main>
+
+<dialog id="dialogo">
+  <div class="dialogo-topo"><strong id="dialogo-titulo"></strong>
+    <button type="button" id="dialogo-fechar" aria-label="Fechar">×</button></div>
+  <div id="dialogo-corpo"></div>
+</dialog>
+<script src="/static/painel.js"></script>
+</body>
+</html>

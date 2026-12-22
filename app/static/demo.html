@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empresa Exemplo · Demonstração do widget</title>
+<style>
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d2330; background: #fff; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 6vw; border-bottom: 1px solid #e3e6eb; }
+  nav strong { font-size: 18px; } nav a { margin-left: 22px; color: #4b5563; text-decoration: none; }
+  .hero { padding: 80px 6vw 60px; background: linear-gradient(135deg, #eef3ff, #fff); }
+  .hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.15; margin: 0 0 16px; max-width: 720px; }
+  .hero p { font-size: 18px; color: #4b5563; max-width: 620px; margin: 0; }
+  section { padding: 40px 6vw; max-width: 900px; }
+  code, pre { background: #1d2330; color: #e6e9ef; border-radius: 8px; font-size: 14px; }
+  pre { padding: 16px; overflow-x: auto; } code { padding: 2px 6px; }
+  .dica { background: #f4f5f7; border-radius: 12px; padding: 16px 20px; }
+</style>
+</head>
+<body>
+<nav><strong>Empresa Exemplo</strong>
+  <div><a href="#">Serviços</a><a href="#">Sobre</a><a href="/privacidade">Privacidade</a></div></nav>
+<div class="hero">
+  <h1>Esta é uma página de demonstração</h1>
+  <p>Ela simula o site de uma empresa. Clique no botão no canto inferior direito para abrir o
+    chat de suporte técnico.</p>
+</div>
+<section>
+  <h2>Como colocar o chat no seu site</h2>
+  <p>Cole esta linha antes de <code>&lt;/body&gt;</code>, trocando o endereço pelo do seu servidor:</p>
+  <pre>&lt;script src="https://SEU-SERVIDOR/widget.js"
+        data-titulo="Suporte Empresa Exemplo"
+        data-cor="#2457d6"
+        defer&gt;&lt;/script&gt;</pre>
+  <p class="dica">O endereço do site também precisa estar em <code>SITES_PERMITIDOS</code> no arquivo
+    <code>.env</code> do servidor. Sem isso, o navegador bloqueia o chat.</p>
+</section>
+<script src="/widget.js" data-titulo="Suporte Empresa Exemplo" data-cor="#2457d6" defer></script>
+</body>
+</html>

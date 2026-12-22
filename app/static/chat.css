@@ -1,0 +1,88 @@
+:root {
+  --cor: #2457d6; --bg: #f4f5f7; --texto: #1d2330; --suave: #6b7280;
+  --borda: #e3e6eb; --aviso: #b45309; --perigo: #b42318;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 14.5px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--texto); background: #fff; }
+.app { height: 100%; display: flex; flex-direction: column; position: relative; }
+a { color: var(--cor); }
+
+header { background: var(--cor); color: #fff; padding: 12px 14px; display: flex;
+         align-items: center; justify-content: space-between; position: relative; flex-shrink: 0; }
+.titulo { display: flex; align-items: center; gap: 10px; }
+.titulo small { display: block; opacity: .85; font-size: 12px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.2);
+          display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.acoes { display: flex; gap: 2px; }
+.icone { background: none; border: 0; color: #fff; font-size: 22px; line-height: 1; width: 34px;
+         height: 34px; border-radius: 8px; cursor: pointer; }
+.icone:hover, .icone:focus-visible { background: rgba(255,255,255,.18); outline: none; }
+.menu { position: absolute; top: 52px; right: 10px; background: #fff; border: 1px solid var(--borda);
+        border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.15); padding: 6px; z-index: 5;
+        display: flex; flex-direction: column; min-width: 200px; }
+.menu[hidden] { display: none; }
+.menu button, .menu a { background: none; border: 0; text-align: left; padding: 9px 12px;
+        border-radius: 6px; font: inherit; color: var(--texto); cursor: pointer; text-decoration: none; }
+.menu button:hover, .menu a:hover { background: var(--bg); }
+.menu .perigo { color: var(--perigo); }
+
+.tela { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.tela[hidden] { display: none; }
+#tela-inicio, #tela-reconsentir { overflow-y: auto; padding: 16px; background: var(--bg); }
+.cartao { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 16px;
+          display: flex; flex-direction: column; gap: 12px; }
+.cartao p { margin: 0; }
+label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; font-size: 14px; }
+label small { color: var(--suave); font-weight: normal; font-size: 12px; }
+input:not([type=checkbox]) { border: 1px solid var(--borda); border-radius: 8px; padding: 9px 11px;
+        font: inherit; font-weight: normal; }
+input:focus, textarea:focus { outline: 2px solid var(--cor); border-color: transparent; }
+.aceite { flex-direction: row; align-items: flex-start; gap: 8px; font-weight: normal; font-size: 13px; }
+.aceite input { margin-top: 3px; width: 16px; height: 16px; flex-shrink: 0; }
+.aviso-ia { background: #fffaeb; border: 1px solid #fedf89; color: #7a2e0e; border-radius: 8px;
+            padding: 10px 12px; font-size: 12.5px; }
+.armadilha { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.erro { color: var(--perigo); font-size: 13px; min-height: 0; }
+.erro:empty { display: none; }
+.principal { background: var(--cor); color: #fff; border: 0; border-radius: 8px; padding: 11px;
+             font: inherit; font-weight: 600; cursor: pointer; }
+.principal:disabled { opacity: .6; cursor: default; }
+
+#mensagens { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column;
+             gap: 10px; background: var(--bg); }
+.msg { max-width: 86%; padding: 9px 12px; border-radius: 12px; overflow-wrap: anywhere; }
+.msg.usuario { align-self: flex-end; background: var(--cor); color: #fff;
+               border-bottom-right-radius: 4px; white-space: pre-wrap; }
+.msg.usuario img { display: block; max-width: 200px; max-height: 150px; border-radius: 8px; margin-bottom: 6px; }
+.msg.usuario .anexo-txt { display: block; font-size: 12px; opacity: .85; }
+.msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--borda); border-bottom-left-radius: 4px; }
+.msg.bot p { margin: 0 0 8px; } .msg.bot p:last-child { margin: 0; }
+.msg.bot pre { background: #1d2330; color: #e6e9ef; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; }
+.msg.bot code { background: #eef0f3; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+.msg.bot pre code { background: none; padding: 0; }
+.status { align-self: flex-start; color: var(--suave); font-size: 12.5px; }
+.status.aviso { color: var(--aviso); }
+.chamado { align-self: flex-start; background: #ecfdf3; color: #067647; border: 1px solid #abefc6;
+           padding: 8px 12px; border-radius: 10px; font-size: 13.5px; }
+
+#anexos { display: flex; gap: 8px; padding: 0 12px; flex-wrap: wrap; }
+#anexos:empty { display: none; }
+#anexos div { position: relative; margin-top: 10px; }
+#anexos img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--borda); }
+#anexos button { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+                 border: 0; background: #1d2330; color: #fff; font-size: 12px; line-height: 20px; padding: 0; cursor: pointer; }
+#form-chat { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--borda); align-items: flex-end; }
+#anexos:not(:empty) + #form-chat { border-top: 0; }
+textarea { flex: 1; resize: none; border: 1px solid var(--borda); border-radius: 10px; padding: 9px 11px;
+           font: inherit; max-height: 120px; }
+#form-chat > button { border: 0; border-radius: 10px; height: 40px; min-width: 40px; font-size: 16px; cursor: pointer; }
+#enviar { background: var(--cor); color: #fff; }
+.clipe { background: none; border: 1px solid var(--borda) !important; font-size: 17px !important; }
+#form-chat > button:disabled { opacity: .5; cursor: default; }
+.rodape { margin: 0; padding: 0 12px 8px; font-size: 11px; color: var(--suave); text-align: center; }
+
+.soltar { position: absolute; inset: 0; background: rgba(36, 87, 214, .08); border: 2px dashed var(--cor);
+          display: none; align-items: center; justify-content: center; color: var(--cor);
+          font-weight: 600; pointer-events: none; }
+.app.arrastando .soltar { display: flex; }

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!--
+  MODELO de política de privacidade para o chat de suporte. Os campos entre chaves duplas são
+  preenchidos com os valores do arquivo .env. Revise o texto com um profissional jurídico antes
+  de usar em produção e ajuste ao que a sua empresa realmente faz com os dados.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de Privacidade do Chat de Suporte · {{EMPRESA}}</title>
+<style>
+  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d2330; background: #f4f5f7; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 60px; background: #fff; min-height: 100vh; box-sizing: border-box; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 32px 0 8px; }
+  .versao { color: #6b7280; font-size: 14px; margin: 0 0 24px; }
+  li { margin-bottom: 6px; }
+  .destaque { background: #eef3ff; border-radius: 10px; padding: 14px 18px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Política de Privacidade do Chat de Suporte</h1>
+<p class="versao">{{EMPRESA}} · versão {{VERSAO}}</p>
+
+<p class="destaque">Resumo: usamos seu nome, e-mail e o conteúdo da conversa só para resolver seu
+problema técnico. O atendimento é feito por uma inteligência artificial. Você pode baixar ou apagar
+seus dados a qualquer momento pelo menu <strong>⋮</strong> do chat.</p>
+
+<h2>1. Quem é responsável pelos seus dados</h2>
+<p><strong>{{EMPRESA}}</strong> é a controladora dos dados pessoais tratados neste chat, nos termos
+da Lei Geral de Proteção de Dados (Lei nº 13.709/2018, "LGPD"). Nosso encarregado pelo tratamento
+de dados pessoais pode ser contatado pelo e-mail <strong>{{ENCARREGADO_EMAIL}}</strong>.</p>
+
+<h2>2. Quais dados coletamos</h2>
+<ul>
+  <li><strong>Identificação:</strong> nome e e-mail que você informa ao iniciar o atendimento.</li>
+  <li><strong>Conteúdo do atendimento:</strong> mensagens que você escreve, imagens que envia
+    (como prints de tela) e as respostas do assistente.</li>
+  <li><strong>Chamados:</strong> resumo do problema, passos já tentados, prioridade e contato,
+    quando um chamado é aberto para a equipe humana.</li>
+  <li><strong>Dados técnicos:</strong> data e hora de uso, site em que o chat foi aberto e um
+    código irreversível (hash) derivado do seu endereço IP. <strong>Não guardamos o endereço IP.</strong></li>
+  <li><strong>Registro do consentimento:</strong> a data e a versão desta política que você aceitou.</li>
+</ul>
+<p>Para sua segurança, números de CPF, de cartão e senhas digitados no chat são detectados e
+removidos automaticamente antes de serem guardados ou processados. Mesmo assim, <strong>não envie
+esses dados</strong>, nem imagens que os mostrem.</p>
+
+<h2>3. Para que usamos os dados</h2>
+<ul>
+  <li>Entender e resolver o problema técnico que você relatou.</li>
+  <li>Abrir, acompanhar e responder chamados para a equipe de suporte.</li>
+  <li>Proteger o serviço contra abuso, fraude e uso automatizado (limites de uso).</li>
+  <li>Cumprir obrigações legais e atender pedidos dos titulares e das autoridades.</li>
+</ul>
+<p>Não vendemos seus dados e não os usamos para publicidade.</p>
+
+<h2>4. Bases legais</h2>
+<ul>
+  <li><strong>Consentimento</strong> (art. 7º, I): para o atendimento pelo chat, dado ao marcar a
+    caixa de aceite. Você pode revogá-lo a qualquer momento apagando seus dados.</li>
+  <li><strong>Execução de contrato</strong> (art. 7º, V): quando o suporte faz parte de um
+    produto ou serviço contratado.</li>
+  <li><strong>Legítimo interesse</strong> (art. 7º, IX): para segurança e prevenção de abuso,
+    usando o mínimo de dados (o hash do IP).</li>
+</ul>
+
+<h2>5. Atendimento por inteligência artificial</h2>
+<p>As respostas do chat são geradas por um modelo de inteligência artificial (Claude, da empresa
+Anthropic). Elas podem conter erros: siga as orientações com cuidado e, em caso de dúvida, peça a
+abertura de um chamado para falar com uma pessoa da nossa equipe. O assistente não toma decisões
+que afetem seus direitos; você pode solicitar revisão humana a qualquer momento (art. 20 da LGPD).</p>
+
+<h2>6. Com quem compartilhamos</h2>
+<ul>
+  <li><strong>Fornecedor de inteligência artificial (Anthropic, PBC):</strong> recebe o conteúdo
+    da conversa para gerar as respostas, atuando como operador. O processamento ocorre nos
+    Estados Unidos, o que caracteriza transferência internacional de dados (art. 33 da LGPD),
+    feita com as garantias contratuais do fornecedor. Conforme os termos comerciais do fornecedor,
+    os dados enviados pela API não são usados para treinar os modelos dele.</li>
+  <li><strong>Provedores de hospedagem e banco de dados</strong>, que armazenam as informações
+    em nosso nome.</li>
+  <li><strong>Autoridades</strong>, quando exigido por lei ou ordem judicial.</li>
+</ul>
+
+<h2>7. Por quanto tempo guardamos</h2>
+<ul>
+  <li>Conversas e dados de identificação: até <strong>{{RETENCAO_CONVERSAS}} dias</strong> após
+    o último uso, e depois são apagados automaticamente.</li>
+  <li>Chamados encerrados: são <strong>anonimizados</strong> após {{RETENCAO_CHAMADOS}} dias
+    (o contato e a descrição são removidos).</li>
+  <li>Você pode pedir a eliminação antes desses prazos (veja o item 9).</li>
+</ul>
+
+<h2>8. Como protegemos</h2>
+<ul>
+  <li>Comunicação criptografada (HTTPS).</li>
+  <li>Acesso às conversas restrito à equipe de suporte, com login e senha armazenada de forma
+    irreversível.</li>
+  <li>Registro (auditoria) de cada acesso da equipe a conversas e dados de titulares.</li>
+  <li>Remoção automática de CPF, números de cartão e senhas digitados no chat.</li>
+  <li>Limites de uso e proteção contra tentativas automatizadas.</li>
+</ul>
+
+<h2>9. Seus direitos</h2>
+<p>Pela LGPD (art. 18), você pode, a qualquer momento:</p>
+<ul>
+  <li>confirmar se tratamos seus dados e <strong>acessá-los</strong>;</li>
+  <li>pedir a <strong>correção</strong> de dados incompletos ou errados;</li>
+  <li>pedir a <strong>anonimização, o bloqueio ou a eliminação</strong> de dados;</li>
+  <li>pedir a <strong>portabilidade</strong> dos dados;</li>
+  <li>saber com quem compartilhamos seus dados;</li>
+  <li><strong>revogar o consentimento</strong>.</li>
+</ul>
+<p><strong>Como exercer:</strong> no próprio chat, pelo menu <strong>⋮</strong>, use
+"Baixar meus dados" (acesso e portabilidade) ou "Apagar meus dados" (eliminação e revogação do
+consentimento). Você também pode escrever para <strong>{{ENCARREGADO_EMAIL}}</strong>;
+respondemos em até 15 dias. Se não ficar satisfeito, você pode reclamar à Autoridade Nacional de
+Proteção de Dados (ANPD), em <a href="https://www.gov.br/anpd">gov.br/anpd</a>.</p>
+
+<h2>10. Armazenamento no navegador</h2>
+<p>O chat guarda no seu navegador um identificador de sessão e o número da conversa atual, para
+que você não perca o atendimento ao mudar de página. Não usamos cookies de rastreamento nem de
+publicidade. Ao apagar seus dados pelo chat, esse identificador também é removido.</p>
+
+<h2>11. Crianças e adolescentes</h2>
+<p>O chat não é destinado a menores de 18 anos sem o acompanhamento de um responsável.</p>
+
+<h2>12. Alterações desta política</h2>
+<p>Se esta política mudar, você será avisado no chat e precisará aceitar a nova versão para
+continuar. Versão atual: {{VERSAO}}.</p>
+</main>
+</body>
+</html>
